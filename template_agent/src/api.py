@@ -16,7 +16,8 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 
 from template_agent.src.core.agent import initialize_database
-from template_agent.src.core.exceptions.exceptions import AppException, AppExceptionCode
+from template_agent.src.core.exceptions.exceptions import (AppException,
+                                                           AppExceptionCode)
 from template_agent.src.routes.feedback import router as feedback_router
 from template_agent.src.routes.health import router as health_router
 from template_agent.src.routes.history import router as history_router
@@ -43,9 +44,9 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
             "method": request.method,
             "path": request.url.path,
             "client_ip": request.client.host if request.client else None,
-            "query_params": dict(request.query_params)
-            if request.query_params
-            else None,
+            "query_params": (
+                dict(request.query_params) if request.query_params else None
+            ),
         }
 
         # Optionally log headers
@@ -181,7 +182,7 @@ async def generic_exception_handler(request: Request, exc: Exception):
 @app.exception_handler(AppException)
 async def app_exception_handler(request: Request, exc: AppException):
     """App exception handler for unhandled exceptions."""
-    logger.warn(
+    logger.warning(
         f"App exception occurred for request_method={request.method}, request_path={request.url.path}, error={exc}"
     )
     logger.debug(f"App exception occurred for request={request}, error={exc}")
